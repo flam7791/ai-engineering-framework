@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or refer to this software, please cite it as below."
+type: software
+title: ai-engineering-framework
+abstract: "A local-first engineering framework for governed AI services: reference architecture, patterns, standards, a conformance check, a use-case intake scorer and a service template."
+authors:
+  - given-names: Flavio
+    family-names: Mericio
+version: 0.2.2
+date-released: "2026-10-16"
+license: MIT
+repository-code: "https://github.com/flam7791/ai-engineering-framework"
+url: "https://github.com/flam7791/ai-engineering-framework"
+keywords:
+  - ai-engineering
+  - reference-architecture
+  - llmops
+  - ai-governance
+  - open-weight
