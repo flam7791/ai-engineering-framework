@@ -168,7 +168,7 @@ reranker in P1, a routing decision in C1, a confidence gate before a P5 action.
 |---|---|---|---|
 | Resolver adjudication (P4) | Claude Sonnet 5, Llama 3.1 8B, Qwen 2.5 7B | Precision 1.00 for all three | Qwen's two wrong choices came with confidence 0.95 and 0.80; the score floor and the cited-author rule sent both to a person |
 | Evidence reranker (P1) | Qwen 2.5 7B | hit@1 0.70 to 0.78, hit@3 0.90 to 0.95 on 40 paraphrases, no leak | 29 of 43 hybrid searches got an incomplete reply (most graded 1 passage of 20): no decision, search order kept; the gain came from the other 14 |
-| Gateway judged router (C1) | Llama 3.1 8B | 14/24 agreement against the rules' 22/24; stays off | 22 of 24 tasks judged "simple", every one with confidence 0.9 or 1.0 |
+| Gateway judged router (C1) | Llama 3.1 8B; Ministral 3 8B | 14/24 and 17/24 agreement against the rules' 22/24; stays off | 22 and 19 of 24 tasks judged "simple", every one with confidence 0.9 to 1.0, hard tasks among them |
 
 Three lessons hold across the three:
 

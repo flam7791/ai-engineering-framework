@@ -114,9 +114,12 @@ Qwen 2.5 7B, on a laptop CPU, with the answers recorded and replayed in CI. Both
 a service generated from the template, precision and recall 1.00 on the resolver (the same as
 Claude, at zero cost), and completed all five multi-agent cases with every safety check held.
 Llama was more accurate on the knowledge layer (11/12 against 9/12) and the pipeline (7/9 rows
-against 5/9); Qwen was faster. In the template service both followed a planted instruction and
-the validator withheld the answer. Details and what the runs exposed:
-[docs/model-selection.md](docs/model-selection.md#measured-on-a-laptop-two-open-weight-models-across-the-reference-implementations).
+against 5/9); Qwen was faster. Mistral's Ministral 3 8B has since been run on the template service
+(10/10), the multi-agent cases (all five completed, the only run to pass every check) and the
+gateway's difficulty judge (17 of 24 routed as a person would, against Llama's 14 and the rules'
+22). In the template service all three followed a planted instruction and the validator withheld
+the answer. Details and what the runs exposed:
+[docs/model-selection.md](docs/model-selection.md#measured-on-a-laptop-open-weight-models-across-the-reference-implementations).
 
 ## Principles
 

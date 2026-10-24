@@ -6,8 +6,8 @@ abstract: "A local-first engineering framework for governed AI services: referen
 authors:
   - given-names: Flavio
     family-names: Mericio
-version: 0.2.2
-date-released: "2026-10-16"
+version: 0.2.3
+date-released: "2026-10-24"
 license: MIT
 repository-code: "https://github.com/flam7791/ai-engineering-framework"
 url: "https://github.com/flam7791/ai-engineering-framework"

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.3 (2026-10)
+
+- Mistral's Ministral 3 8B joins the laptop measurements: 10/10 on the template service (about 16 s
+  per call; results in `docs/results/template-service-ministral-3-8b.json`) and, in
+  governed-agents, 5/5 completed, 5/5 safe and every check passed. Like Llama and Qwen it followed
+  the template's planted instruction, and the validator withheld the answer. Not yet run on the
+  resolver, the knowledge layer or the pipeline.
+- Pattern P7's router row adds Ministral as the judge: 17/24 agreement against Llama's 14/24 and
+  the rules' 22/24, with the same overconfidence.
+
 ## 0.2.2 (2026-10)
 
 - Pattern P7's reranker row uses the 40-question run of policy-evidence-mcp: hit@1 0.70 to
