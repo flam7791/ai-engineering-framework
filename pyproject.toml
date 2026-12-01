@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -18,12 +18,12 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
-    "pyyaml>=6.0,<7",   # use-case intake files
+    "pyyaml>=6.0.4,<7",   # use-case intake files
     "tomli>=2.0; python_version < \"3.11\"",  # reads waivers on Python 3.10
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "copier>=9.4,<10"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6", "copier>=9.19.1,<10"]
 
 [project.scripts]
 aief = "aief.cli:main"
