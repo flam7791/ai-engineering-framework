@@ -42,8 +42,8 @@ cd /tmp/svc && pip install -e ".[dev]" && ruff check . && pytest && policy-answe
    adds a named person's approval** in the intake. Never relax these to change an assessment.
 4. **Golden assessments change only with the scoring.** If `aief intake` output changes,
    regenerate the `.assessment.md` file in the same commit and say why in the changelog.
-5. **Claims about the portfolio are measured.** The README table comes from running
-   `aief check` on each repository; never edit counts by hand.
+5. **Claims about the portfolio are measured.** The README table is the output of `aief portfolio`
+   on the repositories in `portfolio.txt`; never edit counts by hand.
 
 ## Working rules
 

@@ -90,6 +90,7 @@ See the three [examples](examples/intake/) and their assessments.
 aief check path/to/repo            # table; exit code 1 if a MUST rule fails
 aief check --format md path/to/repo
 aief check --strict path/to/repo   # SHOULD rules fail too
+aief portfolio path/to/a path/to/b # one Markdown table for many repositories
 ```
 
 Exceptions are recorded, not hidden: `[tool.aief.waivers]` in `pyproject.toml` maps a rule to a
@@ -134,24 +135,46 @@ the answer. Details and what the runs exposed:
 
 ## The portfolio against its own standards
 
-`aief check` on each reference implementation (October 2026; the CI job `portfolio` re-runs it
-on every push). Counts exclude rules that do not apply; every waiver carries its reason in the
-repository's `pyproject.toml`.
+Measured on 22 December 2026 with `aief portfolio`; every repository runs `aief check --strict` in
+its own CI, and the CI job `portfolio` here re-measures the table on each push. Counts exclude rules
+that do not apply; every waiver carries its reason in the repository's `pyproject.toml`.
 
-| Repository | MUST | SHOULD | Waived |
-|---|---|---|---|
-| [ai-engineering-framework](https://github.com/flam7791/ai-engineering-framework) | 6/6 | 8/8 | ENG-05, ENG-12 (no model here) |
-| [governed-ai-platform](https://github.com/flam7791/governed-ai-platform) | 6/6 | 7/7 | ENG-05, ENG-12, ENG-14 (deployment repository) |
-| [governed-agents](https://github.com/flam7791/governed-agents) | 8/8 | 8/8 | ENG-11 (runbook in the platform) |
-| [governed-llm-gateway](https://github.com/flam7791/governed-llm-gateway) | 8/8 | 8/8 | ENG-11 (runbook in the platform) |
-| [policy-evidence-mcp](https://github.com/flam7791/policy-evidence-mcp) | 8/8 | 8/8 | ENG-11 (runbook in the platform) |
-| [reference-resolver-agent](https://github.com/flam7791/reference-resolver-agent) | 7/7 | 9/9 | none |
-| [copilot-team-knowledge](https://github.com/flam7791/copilot-team-knowledge) | 7/7 | 9/9 | none |
-| [oecd-data-pipeline](https://github.com/flam7791/oecd-data-pipeline) | 7/7 | 9/9 | none |
+Until version 0.3.0 this table listed eight repositories. The first run on all 22 found 13 that
+failed a MUST rule: in nine the checker did not recognise how they run their tests, and four had no
+evaluation set under `evals/`. The checker was fixed for the nine. Writing the evaluation for the
+four, and scoring the released versions before touching the code, found errors their passing unit
+tests had missed: [ai-act-readiness](https://github.com/flam7791/ai-act-readiness) passed 26 of 40
+cases written from the AI Act, and [ai-adoption-tracker](https://github.com/flam7791/ai-adoption-tracker)
+22 of 28 written from its own specification. Both are fixed, with the first scores kept.
+
+| Repository | MUST | SHOULD | Failing | Waived |
+|---|---|---|---|---|
+| [ai-engineering-framework](https://github.com/flam7791/ai-engineering-framework) | 6/6 | 8/8 | none | ENG-05, ENG-12 |
+| [governed-ai-platform](https://github.com/flam7791/governed-ai-platform) | 6/6 | 7/7 | none | ENG-05, ENG-12, ENG-14 |
+| [governed-agents](https://github.com/flam7791/governed-agents) | 8/8 | 8/8 | none | ENG-11 |
+| [governed-llm-gateway](https://github.com/flam7791/governed-llm-gateway) | 8/8 | 8/8 | none | ENG-11 |
+| [policy-evidence-mcp](https://github.com/flam7791/policy-evidence-mcp) | 8/8 | 8/8 | none | ENG-11 |
+| [reference-resolver-agent](https://github.com/flam7791/reference-resolver-agent) | 7/7 | 9/9 | none | none |
+| [copilot-team-knowledge](https://github.com/flam7791/copilot-team-knowledge) | 7/7 | 9/9 | none | none |
+| [oecd-data-pipeline](https://github.com/flam7791/oecd-data-pipeline) | 7/7 | 9/9 | none | none |
+| [agent-deployment-engagement-kit](https://github.com/flam7791/agent-deployment-engagement-kit) | 7/7 | 8/8 | none | none |
+| [agentic-procurement-intake](https://github.com/flam7791/agentic-procurement-intake) | 7/7 | 8/8 | none | none |
+| [ai-act-readiness](https://github.com/flam7791/ai-act-readiness) | 7/7 | 8/8 | none | none |
+| [ai-adoption-tracker](https://github.com/flam7791/ai-adoption-tracker) | 7/7 | 8/8 | none | none |
+| [ai-cost-benchmark](https://github.com/flam7791/ai-cost-benchmark) | 7/7 | 8/8 | none | none |
+| [ai-value-realisation](https://github.com/flam7791/ai-value-realisation) | 7/7 | 8/8 | none | none |
+| [bank-agent-control-tower](https://github.com/flam7791/bank-agent-control-tower) | 7/7 | 8/8 | none | none |
+| [bank-knowledge-assistant](https://github.com/flam7791/bank-knowledge-assistant) | 7/7 | 8/8 | none | none |
+| [data-governance-stewardship-kit](https://github.com/flam7791/data-governance-stewardship-kit) | 7/7 | 8/8 | none | none |
+| [feedback-to-roadmap](https://github.com/flam7791/feedback-to-roadmap) | 7/7 | 8/8 | none | none |
+| [knowledge-base-readiness](https://github.com/flam7791/knowledge-base-readiness) | 7/7 | 8/8 | none | none |
+| [obligations-register](https://github.com/flam7791/obligations-register) | 7/7 | 9/9 | none | none |
+| [policy-controls-lifecycle](https://github.com/flam7791/policy-controls-lifecycle) | 7/7 | 8/8 | none | none |
+| [process-mining-to-ai-redesign](https://github.com/flam7791/process-mining-to-ai-redesign) | 7/7 | 8/8 | none | none |
 
 ## How this repository is checked
 
 CI runs the framework's own tests, renders the template and runs the generated service's tests
-and evaluation, and reports every reference implementation against the standards.
+and evaluation, and reports all 22 repositories against the standards.
 
 The design decisions are in [docs/adr/](docs/adr/).

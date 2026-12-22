@@ -1,4 +1,4 @@
-"""Command line: `aief check` (conformance to the standards) and `aief intake` (use-case triage)."""
+"""Command line: `aief check`, `aief portfolio` (conformance) and `aief intake` (triage)."""
 
 from __future__ import annotations
 
@@ -64,6 +64,28 @@ def cmd_check(args: argparse.Namespace) -> int:
     return exit_code
 
 
+def cmd_portfolio(args: argparse.Namespace) -> int:
+    """One row per repository: the table a README can carry, generated rather than typed."""
+    rows, exit_code = [], 0
+    for path in args.paths:
+        root = Path(path)
+        findings = standards.check(root)
+        exit_code |= 0 if standards.passed(findings, strict=args.strict) else 1
+        name = root.resolve().name
+        link = f"[{name}]({args.base_url.rstrip('/')}/{name})" if args.base_url else name
+
+        def count(level: str, items: list[standards.Finding] = findings) -> str:
+            xs = [f for f in items if f.level == level and f.status in {"pass", "fail"}]
+            return f"{sum(f.status == 'pass' for f in xs)}/{len(xs)}"
+
+        failing = ", ".join(f.rule for f in findings if f.status == "fail") or "none"
+        waived = ", ".join(f.rule for f in findings if f.status == "waived") or "none"
+        rows.append(f"| {link} | {count('MUST')} | {count('SHOULD')} | {failing} | {waived} |")
+    print("| Repository | MUST | SHOULD | Failing | Waived |\n|---|---|---|---|---|")
+    print("\n".join(rows))
+    return exit_code
+
+
 def cmd_intake(args: argparse.Namespace) -> int:
     try:
         assessment = intake.assess(intake.load(Path(args.file)))
@@ -87,6 +109,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--format", choices=["table", "md", "json"], default="table")
     p.add_argument("--strict", action="store_true", help="SHOULD rules also fail the check")
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("portfolio", help="one Markdown table for many repositories")
+    p.add_argument("paths", nargs="+", help="repository folders")
+    p.add_argument("--base-url", help="link each name, e.g. https://github.com/<owner>")
+    p.add_argument("--strict", action="store_true", help="SHOULD rules also fail the check")
+    p.set_defaults(func=cmd_portfolio)
 
     p = sub.add_parser("intake", help="score a use-case intake file (YAML or JSON)")
     p.add_argument("file")

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (2026-12)
+
+The standards had been checked on 8 of the 22 repositories in the portfolio. Checked on all of them,
+13 failed a MUST rule: 9 because the checker did not recognise how they run their tests, 4 because
+they had no evaluation set under `evals/`. Both causes are fixed, the second in the repositories
+themselves.
+
+- ENG-03 recognises `python -m unittest`.
+- ENG-14 is not applicable when `pyproject.toml` shows nothing to scan: no dependencies, and no
+  extras other than development ones. Dependencies that cannot be determined still fail.
+- `aief portfolio`: one Markdown table for many repositories, so the README table is generated.
+- The CI job `portfolio` covers all 22 repositories (`portfolio.txt`), and each of them runs
+  `aief check --strict` in its own CI, where a failure blocks.
+- `aief --version` reported 0.2.2 in release 0.2.3; a test now compares it with the project file.
+
 ## 0.2.3 (2026-10)
 
 - Mistral's Ministral 3 8B joins the laptop measurements: 10/10 on the template service (about 16 s

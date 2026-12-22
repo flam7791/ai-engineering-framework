@@ -70,6 +70,9 @@ COMMAND_HINT = re.compile(
     r"|```(bash|sh|shell|powershell)",
     re.IGNORECASE,
 )
+RUNS_TESTS = r"\bpytest\b|-m unittest\b|\bnpm test\b|\bgo test\b|smoke_test|e2e"
+# Extras that only serve development; anything else a user can install is runtime code to scan.
+DEV_EXTRAS = {"dev", "test", "tests", "docs", "lint"}
 SCANNERS = re.compile(r"\b(pip-audit|safety check|osv-scanner|trivy|grype|codeql)\b", re.I)
 
 
@@ -168,7 +171,7 @@ def _ci(repo: Repo):
     found = repo.find(r"^\.github/workflows/.+\.ya?ml$")
     if not found:
         return "fail", "no workflow in .github/workflows"
-    if not re.search(r"\bpytest\b|\bnpm test\b|\bgo test\b|smoke_test|e2e", repo.workflows()):
+    if not re.search(RUNS_TESTS, repo.workflows()):
         return "fail", "CI does not run the tests"
     return "pass", ", ".join(repo.rel(p) for p in found)
 
@@ -189,6 +192,34 @@ def _eval_gate(repo: Repo):
 def _decisions(repo: Repo):
     found = repo.find(r"^docs/(.*decision.*|adr/.+)\.md$")
     return ("pass", repo.rel(found[0])) if found else ("fail", "no docs/*decisions*.md or ADRs")
+
+
+def _load_toml(path: Path) -> dict | None:
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.10
+        import tomli as tomllib  # type: ignore[no-redef]
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError):
+        return None
+
+
+def _runtime_requirements(repo: Repo) -> list[str] | None:
+    """What a user of the package installs: dependencies plus the extras that are not for
+    development. None when it cannot be told (no readable [project] table, or the dependencies
+    are declared elsewhere), so that "unknown" is never reported as "nothing to scan"."""
+    others = r"(^|/)(requirements[^/]*\.txt|package\.json|(Dockerfile|Containerfile)[^/]*)$"
+    if repo.find(others):
+        return None
+    data = _load_toml(repo.root / "pyproject.toml")
+    project = (data or {}).get("project")
+    if not isinstance(project, dict) or "dependencies" in project.get("dynamic", []):
+        return None
+    extras = project.get("optional-dependencies", {})
+    return list(project.get("dependencies", [])) + [
+        d for name, deps in extras.items() if name.lower() not in DEV_EXTRAS for d in deps
+    ]
 
 
 def _bounded_deps(repo: Repo):
@@ -227,7 +258,11 @@ def _dependabot(repo: Repo):
 
 def _vuln_scan(repo: Repo):
     m = SCANNERS.search(repo.workflows())
-    return ("pass", f"CI runs {m.group(1)}") if m else ("fail", "no dependency scan in CI")
+    if m:
+        return "pass", f"CI runs {m.group(1)}"
+    if _runtime_requirements(repo) == []:
+        return "n/a", "no runtime dependencies to scan"
+    return "fail", "no dependency scan in CI"
 
 
 def _secrets(repo: Repo):
@@ -311,17 +346,7 @@ def waivers(root: Path) -> dict[str, str]:
     A waiver is visible in every report with its reason, so an exception is a decision someone
     wrote down rather than a silent gap.
     """
-    pyproject = root / "pyproject.toml"
-    if not pyproject.exists():
-        return {}
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # Python 3.10
-        import tomli as tomllib  # type: ignore[no-redef]
-    try:
-        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (tomllib.TOMLDecodeError, OSError):
-        return {}
+    data = _load_toml(root / "pyproject.toml") or {}
     table = data.get("tool", {}).get("aief", {}).get("waivers", {})
     return {str(k): str(v) for k, v in table.items() if str(v).strip()}
 

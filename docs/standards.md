@@ -1,6 +1,6 @@
 # Engineering standards
 
-Version 0.2 · The minimum bar for any AI service. **MUST** rules block a release; **SHOULD**
+Version 0.3 · The minimum bar for any AI service. **MUST** rules block a release; **SHOULD**
 rules are expected, and an exception is recorded as a waiver with its reason.
 
 Rules marked ✓ are checked automatically by `aief check`. The check looks for evidence that a
@@ -12,7 +12,7 @@ practice is in place; a review still decides whether it is done well.
 |---|---|---|---|
 | ENG-01 ✓ | MUST | README with a quick start | README with a quick start / how-to-run section |
 | ENG-02 ✓ | MUST | Automated tests | `tests/test_*.py`, or an end-to-end test script |
-| ENG-03 ✓ | MUST | CI runs the tests | A workflow that runs them |
+| ENG-03 ✓ | MUST | CI runs the tests | A workflow that runs them (`pytest`, `python -m unittest`, `npm test`, `go test` or an end-to-end script) |
 | ENG-04 ✓ | MUST | No secrets in the repository | Key patterns (Anthropic, OpenAI, AWS, GitHub, private keys, Azure storage) and committed `.env` files |
 | ENG-05 ✓ | MUST | Evaluation set | Files under `evals/` |
 | ENG-06 ✓ | MUST | CI runs the evaluation as a gate | An evaluation step in CI |
@@ -23,7 +23,7 @@ practice is in place; a review still decides whether it is done well.
 | ENG-11 ✓ | SHOULD | Operating notes | `OPERATIONS.md` or a runbook |
 | ENG-12 ✓ | SHOULD | System card | `SYSTEM_CARD.md`: intended use, limits, evaluation, oversight |
 | ENG-13 ✓ | SHOULD | Dependency updates automated | Dependabot or Renovate configuration |
-| ENG-14 ✓ | SHOULD | Dependency vulnerability scan in CI | `pip-audit`, OSV-Scanner, Trivy, Grype or CodeQL in CI |
+| ENG-14 ✓ | SHOULD | Dependency vulnerability scan in CI | `pip-audit`, OSV-Scanner, Trivy, Grype or CodeQL in CI. Not applicable when `pyproject.toml` shows nothing to scan: no dependencies and no extras other than development ones; unknown counts as a failure |
 | ENG-15 ✓ | SHOULD | Changelog | `CHANGELOG.md` |
 | ENG-16 ✓ | SHOULD | Licence | A `LICENSE` file (internal services usually waive it) |
 | ENG-17 ✓ | SHOULD | Context file for coding agents | `AGENTS.md` (or `CLAUDE.md`) at the root that names a command to run: tests, lint, evaluation ([ADR 0005](adr/0005-agent-context-and-skills.md)) |

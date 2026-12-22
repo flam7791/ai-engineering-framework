@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import aief
 from aief import standards
 from aief.cli import main
 
@@ -136,3 +137,60 @@ def test_agent_context_file_needs_a_command(tmp_path):
     assert finding.status == "fail"
     assert standards.passed([finding])  # a SHOULD rule: fails only under --strict
     assert not standards.passed([finding], strict=True)
+
+
+def test_unittest_counts_as_running_the_tests(tmp_path):
+    good_repo(tmp_path)
+    write(
+        tmp_path,
+        ".github/workflows/ci.yml",
+        "steps:\n  - run: python -m unittest discover -s tests\n",
+    )
+    assert by_rule(standards.check(tmp_path))["ENG-03"].status == "pass"
+    write(tmp_path, ".github/workflows/ci.yml", "steps:\n  - name: unittest\n    run: echo\n")
+    assert by_rule(standards.check(tmp_path))["ENG-03"].status == "fail"
+
+
+def no_scan_repo(root: Path, pyproject: str) -> str:
+    good_repo(root)
+    (root / "Dockerfile").unlink()
+    write(root, ".github/workflows/ci.yml", "steps:\n  - run: pytest\n  - run: svc eval\n")
+    write(root, "pyproject.toml", pyproject)
+    return by_rule(standards.check(root))["ENG-14"].status
+
+
+def test_vulnerability_scan_applies_only_when_there_is_something_to_scan(tmp_path):
+    none = "[project]\ndependencies = []\n"
+    dev = none + '[project.optional-dependencies]\ndev = ["pytest>=8"]\n'
+    pdf = none + '[project.optional-dependencies]\npdf = ["pypdf>=4"]\n'
+    assert no_scan_repo(tmp_path / "a", none) == "n/a"
+    assert no_scan_repo(tmp_path / "b", dev) == "n/a"
+    assert no_scan_repo(tmp_path / "c", pdf) == "fail"  # a user can install it, so scan it
+    assert no_scan_repo(tmp_path / "d", '[project]\ndependencies = ["httpx>=0.27"]\n') == "fail"
+
+
+def test_unknown_dependencies_are_never_reported_as_nothing_to_scan(tmp_path):
+    assert no_scan_repo(tmp_path / "a", "not = [valid") == "fail"
+    assert no_scan_repo(tmp_path / "b", '[project]\ndynamic = ["dependencies"]\n') == "fail"
+    root = tmp_path / "c"
+    no_scan_repo(root, "[project]\ndependencies = []\n")
+    write(root, "requirements.txt", "httpx\n")
+    assert by_rule(standards.check(root))["ENG-14"].status == "fail"
+
+
+def test_portfolio_table_names_what_fails(tmp_path, capsys):
+    good = good_repo(tmp_path / "good")
+    weak = good_repo(tmp_path / "weak")
+    (weak / "SYSTEM_CARD.md").unlink()
+    base = ["portfolio", "--base-url", "https://github.com/me/", str(good), str(weak)]
+    assert main(base) == 0  # a SHOULD rule fails only under --strict
+    out = capsys.readouterr().out
+    assert "| [good](https://github.com/me/good) | 8/8 | 9/9 | none | none |" in out
+    assert "| [weak](https://github.com/me/weak) | 8/8 | 8/9 | ENG-12 | none |" in out
+    assert main([*base, "--strict"]) == 1
+
+
+def test_package_version_matches_the_project_file():
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "pyproject.toml").read_text(encoding="utf-8")
+    assert f'version = "{aief.__version__}"' in text
