@@ -4,7 +4,7 @@ Status: accepted · 2026-10
 
 ## Context
 
-Much of what an international organisation would use AI for involves internal or restricted
+Much of what a large organisation would use AI for involves internal or restricted
 information. External model APIs need a contract, a data-protection assessment and a residency
 answer before the first test, and they bill per use. Open-weight models now pass many routine
 tasks (classification, extraction, grounded short answers, wording from computed data) on modest

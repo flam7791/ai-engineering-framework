@@ -2,19 +2,15 @@
 
 [![CI](https://github.com/flam7791/ai-engineering-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/flam7791/ai-engineering-framework/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-**A local-first engineering framework for governed AI services: how an organisation identifies,
-builds, industrialises and operates AI solutions the same way every time.**
+**One way of building AI services, so that the tenth is as safe as the first.**
 
-Most organisations moving from AI experiments to AI in production end up with a dozen pilots
-built a dozen ways. This repository is the layer that makes them consistent: a reference
-architecture, a catalogue of solution patterns, engineering standards that run as checks, a
-use-case intake that scores proposals on the criteria that matter, and a service template that
-starts every new project with those standards already met.
+**The problem.** Organisations moving from AI experiments to production end up with a dozen pilots built a dozen ways.
 
-It is **local-first**: every pattern runs on open-weight models on the organisation's own
-hardware, with commercial models as a deliberate, governed choice rather than the default.
+![Two open-weight models on a laptop, measured on each reference implementation](docs/img/result.png)
 
-> Independent project. Examples use a fictional organisation (the Aurora Institute).
+**The result.** Seven patterns, 17 engineering standards that run as checks, a way to assess use cases and a template to start from. Every pattern has a working example, measured on models that run on a laptop.
+
+> Independent project. The organisation in the examples is fictional.
 
 ## What is in it
 
